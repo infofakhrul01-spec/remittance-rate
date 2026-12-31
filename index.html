@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remittance Rate &amp; Calculator</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --wa-green: #16a34a;
+      --wa-green-dark: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Header & Sticky Tabs */
+    .header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: #ccfbf1;
+      margin-top: 2px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      background: rgba(0, 0, 0, 0.16);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .subtle {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Inputs */
+    .usd-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .usd-symbol {
+      position: absolute;
+      left: 14px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .usd-code {
+      position: absolute;
+      right: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .usd-input {
+      padding: 14px 54px 14px 36px !important;
+      font-size: 1.5rem !important;
+      font-weight: 700 !important;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover,
+    .quick-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Live Service Fee Breakdown */
+    .breakdown-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: #475569;
+      padding: 4px 0;
+    }
+
+    .breakdown-row strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .breakdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .breakdown-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      padding-top: 2px;
+    }
+
+    .fee-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    /* Country Payout Cards */
+    .country-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .country-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .country-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flag {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .country-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .country-code {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .rate-pill {
+      text-align: right;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .rate-pill span {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .payout-box {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .payout-label {
+      font-size: 0.72rem;
+      color: #ccfbf1;
+      font-weight: 600;
+    }
+
+    .payout-total {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .payout-sub {
+      text-align: right;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+    }
+
+    .payout-sub strong {
+      display: block;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .methods-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .methods-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .method-pill {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .method-pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .method-pill.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-wa {
+      background: var(--wa-green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-green-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 8px;
+      width: auto;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      color: #dc2626;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Admin Setup Rows */
+    .rate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rate-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .rate-row-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .rate-row-label strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .rate-row-label small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .rate-input-box {
+      width: 130px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .rate-input-box input {
+      padding: 10px 44px 10px 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .rate-input-box span {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .field-group {
+      margin-top: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .section-divider {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .info-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #134e4a;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* WhatsApp Preview */
+    .wa-backdrop {
+      background: #efeae2;
+      border: 1px solid #e2ddd5;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .wa-bubble {
+      background: #d9fdd3;
+      color: #111b21;
+      border-radius: 12px;
+      border-top-right-radius: 2px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 80px);
+      opacity: 0;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @media (max-width: 420px) {
+      .quick-grid {
+        gap: 6px;
+      }
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+      .tab-btn {
+        font-size: 0.7rem;
+        padding: 8px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & 3-Tab Navigation -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 2l4 4-4 4"></path>
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+              <path d="M7 22l-4-4 4-4"></path>
+              <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Remittance Rate &amp; Calculator</h1>
+            <p>Nepal &bull; Pakistan &bull; India | Instant WhatsApp Quote</p>
+          </div>
+        </div>
+        <span class="live-badge">
+          <span class="live-dot"></span>
+          Live Rates
+        </span>
+      </div>
+
+      <nav class="tabs" aria-label="Main Tabs">
+        <button id="tabBtnCalc" class="tab-btn active" type="button" onclick="switchTab('calc')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+          <span>Calculator</span>
+        </button>
+        <button id="tabBtnAdmin" class="tab-btn" type="button" onclick="switchTab('admin')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Admin Setup</span>
+        </button>
+        <button id="tabBtnMsg" class="tab-btn" type="button" onclick="switchTab('msg')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>WA Message</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================================== -->
+    <!-- TAB 1: CALCULATOR                     -->
+    <!-- ===================================== -->
+    <section id="tabCalc" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>Enter Amount in USD</span>
+          <span class="subtle">Auto-calculates all countries</span>
+        </div>
+
+        <div class="usd-input-wrap">
+          <span class="usd-symbol">$</span>
+          <input id="usdInput" class="usd-input" type="number" inputmode="decimal" min="0" step="any" value="100" oninput="renderCalculator()" placeholder="100" />
+          <span class="usd-code">USD</span>
+        </div>
+
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" onclick="setUsd(1)">$1</button>
+          <button type="button" class="quick-btn" onclick="setUsd(10)">$10</button>
+          <button type="button" class="quick-btn" onclick="setUsd(50)">$50</button>
+          <button type="button" class="quick-btn active" onclick="setUsd(100)">$100</button>
+          <button type="button" class="quick-btn" onclick="setUsd(500)">$500</button>
+        </div>
+
+        <!-- Live Service Fee Breakdown Card -->
+        <div class="breakdown-card">
+          <div class="breakdown-row">
+            <span>Transfer Amount</span>
+            <strong id="bdTransfer">$100 USD</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Service Fee</span>
+            <strong id="bdFee">$6 USD</strong>
+          </div>
+          <div class="breakdown-divider"></div>
+          <div class="breakdown-total">
+            <span>Total Payable</span>
+            <span id="bdTotal">$106 USD</span>
+          </div>
+          <div class="fee-hint" id="bdFeeRuleHint">
+            Service Fee: $6 (up to $500) | $8 (above $500)
+          </div>
+        </div>
+      </div>
+
+      <!-- Country Payout Cards (rendered via JS) -->
+      <div id="countryCardsContainer"></div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- TAB 2: ADMIN SETUP                    -->
+    <!-- ===================================== -->
+    <section id="tabAdmin" class="tab-pane">
+      <div class="info-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>
+          <strong>Main Seller Panel:</strong> Update your daily 1 USD rates and service fee rules below, then tap <strong>Save Settings</strong>. All settings are stored locally in your browser (<code>localStorage</code>).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Daily 1 USD Exchange Rates</span>
+          <button type="button" class="btn-outline" onclick="resetDefaults()">Reset to Defaults</button>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-row-label">
+            <span class="flag">🇳🇵</span>
+            <div>
+              <strong>Nepal (NPR)</strong>
+              <small>Bank Transfer, eSewa, Khalti, IME Pay, ConnectIPS</small>
+            </div>
+          </div>
+          <div class="rate-input-box">
+            <input id="adminRateNPR" type="number" inputmode="decimal" step="any" min="0" />
+            <span>NPR</span>
+          </div>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-row-label">
+            <span class="flag">🇵🇰</span>
+            <div>
+              <strong>Pakistan (PKR)</strong>
+              <small>Bank Transfer, JazzCash, EasyPaisa, SadaPay, NayaPay</small>
+            </div>
+          </div>
+          <div class="rate-input-box">
+            <input id="adminRatePKR" type="number" inputmode="decimal" step="any" min="0" />
+            <span>PKR</span>
+          </div>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-row-label">
+            <span class="flag">🇮🇳</span>
+            <div>
+              <strong>India (INR)</strong>
+              <small>Bank Transfer, UPI, PhonePe, Google Pay, Paytm</small>
+            </div>
+          </div>
+          <div class="rate-input-box">
+            <input id="adminRateINR" type="number" inputmode="decimal" step="any" min="0" />
+            <span>INR</span>
+          </div>
+        </div>
+
+        <!-- Service Fee Rules -->
+        <div class="section-divider">
+          <div class="card-title" style="margin-bottom: 4px;">
+            <span>Service Fee / Charge Rules (USD)</span>
+          </div>
+          <p class="subtle" style="margin-bottom: 8px;">Automatically applied in the Calculator and WhatsApp messages.</p>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <div>
+                <strong>Fee Threshold Amount</strong>
+                <small>Cutoff amount in USD</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminFeeThreshold" type="number" inputmode="decimal" step="any" min="0" />
+              <span>USD</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <div>
+                <strong>Fee ($0 up to Threshold)</strong>
+                <small>Applied when amount &le; threshold</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminFeeLow" type="number" inputmode="decimal" step="any" min="0" />
+              <span>USD</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <div>
+                <strong>Fee (Above Threshold)</strong>
+                <small>Applied when amount &gt; threshold</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminFeeHigh" type="number" inputmode="decimal" step="any" min="0" />
+              <span>USD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Title & Notice -->
+        <div class="section-divider">
+          <div class="field-group" style="margin-top: 0;">
+            <label for="adminTitle">Business / Group Title</label>
+            <input id="adminTitle" type="text" placeholder="Daily Remittance Rates" />
+          </div>
+
+          <div class="field-group">
+            <label for="adminNote">Optional Notice / Note</label>
+            <textarea id="adminNote" rows="2" placeholder="Instant transfer available. Contact admin before sending."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button type="button" class="btn btn-primary" onclick="saveAdminSettings()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- TAB 3: WA MESSAGE                     -->
+    <!-- ===================================== -->
+    <section id="tabMsg" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Live WhatsApp Broadcast Message</span>
+          <span class="subtle" id="previewDateBadge"></span>
+        </div>
+
+        <div class="wa-backdrop">
+          <div id="waPreview" class="wa-bubble"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-dark" onclick="copyBroadcastMessage()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Message
+          </button>
+          <button type="button" class="btn btn-wa" onclick="shareBroadcastWhatsApp()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Share on WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <script>
+    // =====================================================
+    // Configuration & Defaults
+    // =====================================================
+    const STORAGE_KEY = 'remittance_rate_calc_v2';
+
+    const DEFAULTS = {
+      rates: {
+        NPR: 148,
+        PKR: 278,
+        INR: 84
+      },
+      fees: {
+        threshold: 500,
+        lowFee: 6,
+        highFee: 8
+      },
+      title: 'Daily Remittance Rates',
+      note: 'Instant transfer available. Contact admin before sending.'
+    };
+
+    const COUNTRIES = [
+      {
+        code: 'NPR',
+        name: 'Nepal',
+        flag: '🇳🇵',
+        methods: ['Bank Transfer', 'eSewa', 'Khalti', 'IME Pay', 'ConnectIPS']
+      },
+      {
+        code: 'PKR',
+        name: 'Pakistan',
+        flag: '🇵🇰',
+        methods: ['Bank Transfer', 'JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay']
+      },
+      {
+        code: 'INR',
+        name: 'India',
+        flag: '🇮🇳',
+        methods: ['Bank Transfer', 'UPI', 'PhonePe', 'Google Pay', 'Paytm']
+      }
+    ];
+
+    let state = {
+      rates: { ...DEFAULTS.rates },
+      fees: { ...DEFAULTS.fees },
+      title: DEFAULTS.title,
+      note: DEFAULTS.note,
+      selectedMethods: {
+        NPR: COUNTRIES[0].methods[0],
+        PKR: COUNTRIES[1].methods[0],
+        INR: COUNTRIES[2].methods[0]
+      }
+    };
+
+    // =====================================================
+    // Utility Functions
+    // =====================================================
+    function formatAmount(value, maxDecimals = 2) {
+      if (!isFinite(value) || isNaN(value)) return '0';
+      return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDecimals
+      }).format(value);
+    }
+
+    function calculateServiceFee(usdAmount) {
+      if (!isFinite(usdAmount) || isNaN(usdAmount) || usdAmount <= 0) return 0;
+      const threshold = Number(state.fees.threshold);
+      const lowFee = Number(state.fees.lowFee);
+      const highFee = Number(state.fees.highFee);
+      return usdAmount <= threshold ? lowFee : highFee;
+    }
+
+    function getFeeSummaryText() {
+      const t = formatAmount(state.fees.threshold);
+      const l = formatAmount(state.fees.lowFee);
+      const h = formatAmount(state.fees.highFee);
+      return `Service Fee: $${l} (up to $${t}) | $${h} (above $${t})`;
+    }
+
+    function getTodayFormatted() {
+      return new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+
+    // =====================================================
+    // LocalStorage Persistence
+    // =====================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.rates) {
+          state.rates.NPR = Number(parsed.rates.NPR) || DEFAULTS.rates.NPR;
+          state.rates.PKR = Number(parsed.rates.PKR) || DEFAULTS.rates.PKR;
+          state.rates.INR = Number(parsed.rates.INR) || DEFAULTS.rates.INR;
+        }
+        if (parsed && parsed.fees) {
+          const t = Number(parsed.fees.threshold);
+          const l = Number(parsed.fees.lowFee);
+          const h = Number(parsed.fees.highFee);
+          state.fees.threshold = (!isNaN(t) && t >= 0) ? t : DEFAULTS.fees.threshold;
+          state.fees.lowFee = (!isNaN(l) && l >= 0) ? l : DEFAULTS.fees.lowFee;
+          state.fees.highFee = (!isNaN(h) && h >= 0) ? h : DEFAULTS.fees.highFee;
+        }
+        if (typeof parsed.title === 'string') state.title = parsed.title;
+        if (typeof parsed.note === 'string') state.note = parsed.note;
+      } catch (e) {
+        console.warn('Could not load saved settings:', e);
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          rates: state.rates,
+          fees: state.fees,
+          title: state.title,
+          note: state.note
+        }));
+      } catch (e) {
+        console.warn('Could not save settings:', e);
+      }
+    }
+
+    // =====================================================
+    // Tab Switching
+    // =====================================================
+    function switchTab(tab) {
+      const map = {
+        calc: { btn: 'tabBtnCalc', pane: 'tabCalc' },
+        admin: { btn: 'tabBtnAdmin', pane: 'tabAdmin' },
+        msg: { btn: 'tabBtnMsg', pane: 'tabMsg' }
+      };
+
+      Object.keys(map).forEach(key => {
+        const isTarget = key === tab;
+        document.getElementById(map[key].btn).classList.toggle('active', isTarget);
+        document.getElementById(map[key].pane).classList.toggle('active', isTarget);
+      });
+
+      if (tab === 'msg') {
+        renderBroadcastPreview();
+      }
+    }
+
+    // =====================================================
+    // Tab 1: Calculator
+    // =====================================================
+    function setUsd(amount) {
+      document.getElementById('usdInput').value = amount;
+      renderCalculator();
+    }
+
+    function selectMethod(countryCode, methodName) {
+      state.selectedMethods[countryCode] = methodName;
+      renderCalculator();
+    }
+
+    function sendCountryQuote(countryCode) {
+      const country = COUNTRIES.find(c => c.code === countryCode);
+      const usdVal = parseFloat(document.getElementById('usdInput').value);
+      const usd = (!isNaN(usdVal) && usdVal > 0) ? usdVal : 0;
+
+      if (usd <= 0) {
+        showToast('Please enter a valid USD amount.');
+        document.getElementById('usdInput').focus();
+        return;
+      }
+
+      const rate = Number(state.rates[countryCode]) || 0;
+      const totalPayout = usd * rate;
+      const fee = calculateServiceFee(usd);
+      const totalPayable = usd + fee;
+      const method = state.selectedMethods[countryCode] || country.methods[0];
+
+      const message = [
+        `*Remittance Quote Request*`,
+        `------------------------`,
+        `Country: ${country.flag} *${country.name} (${country.code})*`,
+        `Payment Method: *${method}*`,
+        `Transfer Amount: *$${formatAmount(usd)} USD*`,
+        `Service Fee: *$${formatAmount(fee)} USD*`,
+        `Total Payable: *$${formatAmount(totalPayable)} USD*`,
+        `Exchange Rate: *1 USD = ${formatAmount(rate)} ${country.code}*`,
+        `Exact Payout: *${formatAmount(totalPayout)} ${country.code}*`,
+        `------------------------`,
+        `Please confirm availability to proceed.`
+      ].join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    function renderCalculator() {
+      const usdVal = parseFloat(document.getElementById('usdInput').value);
+      const usd = (!isNaN(usdVal) && usdVal >= 0) ? usdVal : 0;
+      const fee = calculateServiceFee(usd);
+      const totalPayable = usd + fee;
+
+      // Update Service Fee Breakdown Card
+      document.getElementById('bdTransfer').textContent = `$${formatAmount(usd)} USD`;
+      document.getElementById('bdFee').textContent = `$${formatAmount(fee)} USD`;
+      document.getElementById('bdTotal').textContent = `$${formatAmount(totalPayable)} USD`;
+      document.getElementById('bdFeeRuleHint').textContent = getFeeSummaryText();
+
+      // Highlight active quick button
+      document.querySelectorAll('.quick-btn').forEach(btn => {
+        const val = parseFloat(btn.textContent.replace('$', ''));
+        btn.classList.toggle('active', val === usd);
+      });
+
+      // Render 3 country payout cards
+      const container = document.getElementById('countryCardsContainer');
+      container.innerHTML = COUNTRIES.map(country => {
+        const rate = Number(state.rates[country.code]) || 0;
+        const payout = usd * rate;
+        const hundredPayout = 100 * rate;
+        const activeMethod = state.selectedMethods[country.code] || country.methods[0];
+
+        const pillsHtml = country.methods.map(m => {
+          const isSelected = m === activeMethod;
+          const safeMethod = m.replace(/'/g, "\\'");
+          return `<button type="button" class="method-pill ${isSelected ? 'selected' : ''}" onclick="selectMethod('${country.code}', '${safeMethod}')">${m}</button>`;
+        }).join('');
+
+        return `
+          <div class="country-card">
+            <div class="country-header">
+              <div class="country-id">
+                <span class="flag">${country.flag}</span>
+                <div>
+                  <span class="country-name">${country.name}</span>
+                  <span class="country-code">${country.code}</span>
+                </div>
+              </div>
+              <div class="rate-pill">
+                <span>1 USD Rate</span>
+                ${formatAmount(rate)} ${country.code}
+              </div>
+            </div>
+
+            <div class="payout-box">
+              <div>
+                <div class="payout-label">Total Payout for $${formatAmount(usd)} USD</div>
+                <div class="payout-total">${formatAmount(payout)} ${country.code}</div>
+              </div>
+              <div class="payout-sub">
+                100 USD Payout
+                <strong>${formatAmount(hundredPayout)} ${country.code}</strong>
+              </div>
+            </div>
+
+            <div class="methods-label">Select Payment Method</div>
+            <div class="methods-grid">${pillsHtml}</div>
+
+            <button type="button" class="btn btn-wa" onclick="sendCountryQuote('${country.code}')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              Send Quote on WhatsApp
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =====================================================
+    // Tab 2: Admin Setup
+    // =====================================================
+    function syncAdminForm() {
+      document.getElementById('adminRateNPR').value = state.rates.NPR;
+      document.getElementById('adminRatePKR').value = state.rates.PKR;
+      document.getElementById('adminRateINR').value = state.rates.INR;
+      document.getElementById('adminFeeThreshold').value = state.fees.threshold;
+      document.getElementById('adminFeeLow').value = state.fees.lowFee;
+      document.getElementById('adminFeeHigh').value = state.fees.highFee;
+      document.getElementById('adminTitle').value = state.title;
+      document.getElementById('adminNote').value = state.note;
+    }
+
+    function saveAdminSettings() {
+      const npr = parseFloat(document.getElementById('adminRateNPR').value);
+      const pkr = parseFloat(document.getElementById('adminRatePKR').value);
+      const inr = parseFloat(document.getElementById('adminRateINR').value);
+      const threshold = parseFloat(document.getElementById('adminFeeThreshold').value);
+      const lowFee = parseFloat(document.getElementById('adminFeeLow').value);
+      const highFee = parseFloat(document.getElementById('adminFeeHigh').value);
+
+      state.rates.NPR = (!isNaN(npr) && npr > 0) ? npr : DEFAULTS.rates.NPR;
+      state.rates.PKR = (!isNaN(pkr) && pkr > 0) ? pkr : DEFAULTS.rates.PKR;
+      state.rates.INR = (!isNaN(inr) && inr > 0) ? inr : DEFAULTS.rates.INR;
+      state.fees.threshold = (!isNaN(threshold) && threshold >= 0) ? threshold : DEFAULTS.fees.threshold;
+      state.fees.lowFee = (!isNaN(lowFee) && lowFee >= 0) ? lowFee : DEFAULTS.fees.lowFee;
+      state.fees.highFee = (!isNaN(highFee) && highFee >= 0) ? highFee : DEFAULTS.fees.highFee;
+      state.title = document.getElementById('adminTitle').value.trim() || DEFAULTS.title;
+      state.note = document.getElementById('adminNote').value.trim();
+
+      persistState();
+      syncAdminForm();
+      renderCalculator();
+      renderBroadcastPreview();
+      showToast('Settings saved successfully!');
+    }
+
+    function resetDefaults() {
+      state.rates = { ...DEFAULTS.rates };
+      state.fees = { ...DEFAULTS.fees };
+      state.title = DEFAULTS.title;
+      state.note = DEFAULTS.note;
+      persistState();
+      syncAdminForm();
+      renderCalculator();
+      renderBroadcastPreview();
+      showToast('Reset to default settings.');
+    }
+
+    // =====================================================
+    // Tab 3: WA Message
+    // =====================================================
+    function buildBroadcastMessage() {
+      const title = state.title || DEFAULTS.title;
+      const dateStr = getTodayFormatted();
+
+      const blocks = COUNTRIES.map(country => {
+        const rate = Number(state.rates[country.code]) || 0;
+        const hundred = rate * 100;
+        const methodsList = country.methods.join(', ');
+        return [
+          `${country.flag} *${country.name} (${country.code})*`,
+          `• 1 USD = *${formatAmount(rate)} ${country.code}*`,
+          `• 100 USD = *${formatAmount(hundred)} ${country.code}*`,
+          `• Methods: ${methodsList}`
+        ].join('\n');
+      }).join('\n\n');
+
+      const lines = [
+        `*${title}*`,
+        `Date: ${dateStr}`,
+        `------------------------`,
+        blocks,
+        `------------------------`,
+        `${getFeeSummaryText()}`
+      ];
+
+      if (state.note) {
+        lines.push(`Note: ${state.note}`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function renderBroadcastPreview() {
+      document.getElementById('previewDateBadge').textContent = getTodayFormatted();
+      document.getElementById('waPreview').textContent = buildBroadcastMessage();
+    }
+
+    function copyBroadcastMessage() {
+      const text = buildBroadcastMessage();
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Message copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed. Please copy manually.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function shareBroadcastWhatsApp() {
+      const text = buildBroadcastMessage();
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    // =====================================================
+    // Initialize App
+    // =====================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncAdminForm();
+      renderCalculator();
+      renderBroadcastPreview();
+    });
+  </script>
+</body>
+</html>
