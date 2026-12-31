@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+</html><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -18,6 +18,8 @@
       --border: #e2e8f0;
       --radius: 16px;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --mvr-accent: #e11d48;
+      --mvr-light: #ffe4e6;
     }
 
     * {
@@ -178,6 +180,11 @@
       margin-bottom: 14px;
     }
 
+    .card-special {
+      border: 1.5px solid #fda4af;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+    }
+
     .card-title {
       font-size: 0.92rem;
       font-weight: 700;
@@ -205,7 +212,7 @@
     .usd-symbol {
       position: absolute;
       left: 14px;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--primary);
     }
@@ -221,6 +228,7 @@
 
     input[type="number"],
     input[type="text"],
+    select,
     textarea {
       width: 100%;
       border: 1.5px solid #cbd5e1;
@@ -236,6 +244,7 @@
 
     input[type="number"]:focus,
     input[type="text"]:focus,
+    select:focus,
     textarea:focus {
       border-color: var(--primary);
       background: #ffffff;
@@ -244,8 +253,20 @@
 
     .usd-input {
       padding: 14px 54px 14px 36px !important;
-      font-size: 1.5rem !important;
+      font-size: 1.45rem !important;
       font-weight: 700 !important;
+    }
+
+    .mvr-input {
+      padding: 12px 54px 12px 14px !important;
+      font-size: 1.25rem !important;
+      font-weight: 700 !important;
+      border-color: #fda4af !important;
+    }
+
+    .mvr-input:focus {
+      border-color: var(--mvr-accent) !important;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14) !important;
     }
 
     .quick-grid {
@@ -318,6 +339,20 @@
       color: var(--muted);
       margin-top: 6px;
       text-align: right;
+    }
+
+    /* Special MVR -> BDT Payout Box */
+    .mvr-payout-box {
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     /* Country Payout Cards */
@@ -567,13 +602,13 @@
     }
 
     .rate-input-box {
-      width: 130px;
+      width: 135px;
       position: relative;
       flex-shrink: 0;
     }
 
     .rate-input-box input {
-      padding: 10px 44px 10px 12px;
+      padding: 10px 44px 10px 10px;
       font-weight: 700;
       text-align: right;
     }
@@ -589,7 +624,7 @@
     }
 
     .field-group {
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .field-group label {
@@ -700,7 +735,7 @@
           </div>
           <div>
             <h1>Remittance Rate &amp; Calculator</h1>
-            <p>Nepal &bull; Pakistan &bull; India | Instant WhatsApp Quote</p>
+            <p>BD &bull; NP &bull; PH &bull; IN &bull; PK &bull; LK &bull; ID &bull; MV Recharge</p>
           </div>
         </div>
         <span class="live-badge">
@@ -732,10 +767,41 @@
     <!-- TAB 1: CALCULATOR                     -->
     <!-- ===================================== -->
     <section id="tabCalc" class="tab-pane active">
+
+      <!-- Special Maldives MVR -> Bangladesh bKash Card -->
+      <div class="card card-special">
+        <div class="card-title">
+          <span>🇲🇻 Maldives → 🇧🇩 Bangladesh (bKash)</span>
+          <span class="subtle" id="mvrRateBadge" style="color:#be123c;font-weight:700;">990 MVR = 5,000 BDT</span>
+        </div>
+
+        <div class="usd-input-wrap">
+          <input id="mvrInput" class="mvr-input" type="number" inputmode="decimal" min="0" step="any" value="990" oninput="renderMvrCalc()" placeholder="990" />
+          <span class="usd-code" style="color:#e11d48;">MVR</span>
+        </div>
+
+        <div class="mvr-payout-box">
+          <div>
+            <div style="font-size:0.72rem;color:#ffe4e6;font-weight:600;">bKash / Nagad Receive Amount</div>
+            <div style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;" id="mvrBdtOutput">5,000 BDT</div>
+          </div>
+          <div style="text-align:right;font-size:0.76rem;color:#ffe4e6;">
+            Rate (Editable in Admin)
+            <strong style="display:block;color:#fff;font-size:0.9rem;" id="mvrPerUnitOutput">1 MVR = 5.05 BDT</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-wa" onclick="sendMvrQuote()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Send bKash (MVR) Quote on WhatsApp
+        </button>
+      </div>
+
+      <!-- USD Amount Calculator Card -->
       <div class="card">
         <div class="card-title">
           <span>Enter Amount in USD</span>
-          <span class="subtle">Auto-calculates all countries</span>
+          <span class="subtle">Auto-calculates all 7 countries</span>
         </div>
 
         <div class="usd-input-wrap">
@@ -775,6 +841,52 @@
 
       <!-- Country Payout Cards (rendered via JS) -->
       <div id="countryCardsContainer"></div>
+
+      <!-- Internet & Mobile Recharge Card (All Countries including Maldives) -->
+      <div class="card">
+        <div class="card-title">
+          <span>📱 Internet &amp; Mobile Recharge</span>
+          <span class="subtle">All Countries + Maldives</span>
+        </div>
+        <p class="subtle" style="margin-bottom:10px;">Select country, service type, and operator to send a recharge request on WhatsApp.</p>
+
+        <div class="field-group" style="margin-top:0;">
+          <label for="rechargeCountry">Select Country</label>
+          <select id="rechargeCountry" onchange="updateRechargeOperators()">
+            <option value="Maldives">🇲🇻 Maldives (MVR)</option>
+            <option value="Bangladesh">🇧🇩 Bangladesh (BDT)</option>
+            <option value="Nepal">🇳🇵 Nepal (NPR)</option>
+            <option value="Philippines">🇵🇭 Philippines (PHP)</option>
+            <option value="India">🇮🇳 India (INR)</option>
+            <option value="Pakistan">🇵🇰 Pakistan (PKR)</option>
+            <option value="Sri Lanka">🇱🇰 Sri Lanka (LKR)</option>
+            <option value="Indonesia">🇮🇩 Indonesia (IDR)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Service Type &amp; Operator</label>
+          <div id="rechargeOperatorsGrid" class="methods-grid" style="margin-bottom:4px;"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <div class="field-group" style="margin-top:0;">
+            <label for="rechargeNumber">Mobile / Account No.</label>
+            <input id="rechargeNumber" type="text" placeholder="e.g. +960 7xxxxxx" />
+          </div>
+          <div class="field-group" style="margin-top:0;">
+            <label for="rechargeAmount">Amount / Package</label>
+            <input id="rechargeAmount" type="text" placeholder="e.g. 100 MVR / 2GB" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-wa" onclick="sendRechargeRequest()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Send Recharge / Internet Order
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ===================================== -->
@@ -784,55 +896,146 @@
       <div class="info-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <div>
-          <strong>Main Seller Panel:</strong> Update your daily 1 USD rates and service fee rules below, then tap <strong>Save Settings</strong>. All settings are stored locally in your browser (<code>localStorage</code>).
+          <strong>Main Seller Panel:</strong> Update your daily rates, Maldives→bKash rate, and service fee rules below, then tap <strong>Save Settings</strong>. Stored locally in your browser (<code>localStorage</code>).
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">
-          <span>Daily 1 USD Exchange Rates</span>
+        <!-- Special MVR -> BDT bKash Rate Setup -->
+        <div class="card-title" style="color:#be123c;">
+          <span>🇲🇻→🇧🇩 Maldives to bKash Rate</span>
           <button type="button" class="btn-outline" onclick="resetDefaults()">Reset to Defaults</button>
         </div>
+        <p class="subtle" style="margin-bottom:8px;">Default: 990 MVR = 5,000 BDT. Change either value as needed.</p>
 
         <div class="rate-row">
           <div class="rate-row-label">
-            <span class="flag">🇳🇵</span>
             <div>
-              <strong>Nepal (NPR)</strong>
-              <small>Bank Transfer, eSewa, Khalti, IME Pay, ConnectIPS</small>
+              <strong>Maldives Base Amount (MVR)</strong>
+              <small>e.g. 990 MVR</small>
             </div>
           </div>
           <div class="rate-input-box">
-            <input id="adminRateNPR" type="number" inputmode="decimal" step="any" min="0" />
-            <span>NPR</span>
+            <input id="adminMvrBase" type="number" inputmode="decimal" step="any" min="0.01" />
+            <span>MVR</span>
           </div>
         </div>
 
         <div class="rate-row">
           <div class="rate-row-label">
-            <span class="flag">🇵🇰</span>
             <div>
-              <strong>Pakistan (PKR)</strong>
-              <small>Bank Transfer, JazzCash, EasyPaisa, SadaPay, NayaPay</small>
+              <strong>Bangladesh Receive (BDT)</strong>
+              <small>e.g. 5000 BDT</small>
             </div>
           </div>
           <div class="rate-input-box">
-            <input id="adminRatePKR" type="number" inputmode="decimal" step="any" min="0" />
-            <span>PKR</span>
+            <input id="adminBdtForMvr" type="number" inputmode="decimal" step="any" min="0.01" />
+            <span>BDT</span>
           </div>
         </div>
 
-        <div class="rate-row">
-          <div class="rate-row-label">
-            <span class="flag">🇮🇳</span>
-            <div>
-              <strong>India (INR)</strong>
-              <small>Bank Transfer, UPI, PhonePe, Google Pay, Paytm</small>
+        <!-- Daily 1 USD Rates -->
+        <div class="section-divider">
+          <div class="card-title" style="margin-bottom: 6px;">
+            <span>Daily 1 USD Exchange Rates</span>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇧🇩</span>
+              <div>
+                <strong>Bangladesh (BDT)</strong>
+                <small>Bank, bKash, Nagad, Rocket, Upay</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRateBDT" type="number" inputmode="decimal" step="any" min="0" />
+              <span>BDT</span>
             </div>
           </div>
-          <div class="rate-input-box">
-            <input id="adminRateINR" type="number" inputmode="decimal" step="any" min="0" />
-            <span>INR</span>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇳🇵</span>
+              <div>
+                <strong>Nepal (NPR)</strong>
+                <small>Bank, eSewa, Khalti, IME Pay, ConnectIPS</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRateNPR" type="number" inputmode="decimal" step="any" min="0" />
+              <span>NPR</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇵🇭</span>
+              <div>
+                <strong>Philippines (PHP)</strong>
+                <small>Bank, GCash, Maya, PalawanPay, GrabPay</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRatePHP" type="number" inputmode="decimal" step="any" min="0" />
+              <span>PHP</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇮🇳</span>
+              <div>
+                <strong>India (INR)</strong>
+                <small>Bank, UPI, PhonePe, Google Pay, Paytm</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRateINR" type="number" inputmode="decimal" step="any" min="0" />
+              <span>INR</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇵🇰</span>
+              <div>
+                <strong>Pakistan (PKR)</strong>
+                <small>Bank, JazzCash, EasyPaisa, SadaPay, NayaPay</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRatePKR" type="number" inputmode="decimal" step="any" min="0" />
+              <span>PKR</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇱🇰</span>
+              <div>
+                <strong>Sri Lanka (LKR)</strong>
+                <small>Bank, FriMi, eZ Cash, mCash, Genie</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRateLKR" type="number" inputmode="decimal" step="any" min="0" />
+              <span>LKR</span>
+            </div>
+          </div>
+
+          <div class="rate-row">
+            <div class="rate-row-label">
+              <span class="flag">🇮🇩</span>
+              <div>
+                <strong>Indonesia (IDR)</strong>
+                <small>Bank, GoPay, OVO, DANA, ShopeePay</small>
+              </div>
+            </div>
+            <div class="rate-input-box">
+              <input id="adminRateIDR" type="number" inputmode="decimal" step="any" min="0" />
+              <span>IDR</span>
+            </div>
           </div>
         </div>
 
@@ -892,7 +1095,7 @@
 
           <div class="field-group">
             <label for="adminNote">Optional Notice / Note</label>
-            <textarea id="adminNote" rows="2" placeholder="Instant transfer available. Contact admin before sending."></textarea>
+            <textarea id="adminNote" rows="2" placeholder="Instant transfer, Mobile Recharge & Internet Package available."></textarea>
           </div>
         </div>
 
@@ -944,13 +1147,21 @@
     // =====================================================
     // Configuration & Defaults
     // =====================================================
-    const STORAGE_KEY = 'remittance_rate_calc_v2';
+    const STORAGE_KEY = 'remittance_rate_calc_v3';
 
     const DEFAULTS = {
       rates: {
-        NPR: 148,
-        PKR: 278,
-        INR: 84
+        BDT: 124.40,
+        NPR: 148.25,
+        PHP: 63.00,
+        INR: 92.00,
+        PKR: 272.00,
+        LKR: 330.00,
+        IDR: 18134.92
+      },
+      mvrToBdt: {
+        mvrBase: 990,
+        bdtAmount: 5000
       },
       fees: {
         threshold: 500,
@@ -958,40 +1169,81 @@
         highFee: 8
       },
       title: 'Daily Remittance Rates',
-      note: 'Instant transfer available. Contact admin before sending.'
+      note: 'Instant transfer, Mobile Recharge & Internet Package available for all countries including Maldives.'
     };
 
     const COUNTRIES = [
       {
+        code: 'BDT',
+        name: 'Bangladesh',
+        flag: '🇧🇩',
+        methods: ['bKash', 'Nagad', 'Rocket', 'Bank Transfer', 'Upay', 'Mobile Recharge / Internet']
+      },
+      {
         code: 'NPR',
         name: 'Nepal',
         flag: '🇳🇵',
-        methods: ['Bank Transfer', 'eSewa', 'Khalti', 'IME Pay', 'ConnectIPS']
+        methods: ['Bank Transfer', 'eSewa', 'Khalti', 'IME Pay', 'ConnectIPS', 'Mobile Recharge / Internet']
       },
       {
-        code: 'PKR',
-        name: 'Pakistan',
-        flag: '🇵🇰',
-        methods: ['Bank Transfer', 'JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay']
+        code: 'PHP',
+        name: 'Philippines',
+        flag: '🇵🇭',
+        methods: ['GCash', 'Maya', 'Bank Transfer', 'PalawanPay', 'GrabPay', 'Mobile Recharge / Internet']
       },
       {
         code: 'INR',
         name: 'India',
         flag: '🇮🇳',
-        methods: ['Bank Transfer', 'UPI', 'PhonePe', 'Google Pay', 'Paytm']
+        methods: ['Bank Transfer', 'UPI', 'PhonePe', 'Google Pay', 'Paytm', 'Mobile Recharge / Internet']
+      },
+      {
+        code: 'PKR',
+        name: 'Pakistan',
+        flag: '🇵🇰',
+        methods: ['Bank Transfer', 'JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Mobile Recharge / Internet']
+      },
+      {
+        code: 'LKR',
+        name: 'Sri Lanka',
+        flag: '🇱🇰',
+        methods: ['Bank Transfer', 'FriMi', 'eZ Cash', 'mCash', 'Genie', 'Mobile Recharge / Internet']
+      },
+      {
+        code: 'IDR',
+        name: 'Indonesia',
+        flag: '🇮🇩',
+        methods: ['Bank Transfer', 'GoPay', 'OVO', 'DANA', 'ShopeePay', 'Mobile Recharge / Internet']
       }
     ];
 
+    const RECHARGE_OPERATORS = {
+      'Maldives': ['Dhiraagu Recharge', 'Dhiraagu Data/Internet', 'Ooredoo Recharge', 'Ooredoo Data/Internet'],
+      'Bangladesh': ['Grameenphone', 'Robi', 'Airtel', 'Banglalink', 'Teletalk', 'Internet Package'],
+      'Nepal': ['NTC', 'Ncell', 'Smart Cell', 'Internet Package'],
+      'Philippines': ['Globe', 'Smart', 'TNT', 'DITO', 'Internet Package'],
+      'India': ['Jio', 'Airtel', 'Vi (Vodafone Idea)', 'BSNL', 'Internet Package'],
+      'Pakistan': ['Jazz', 'Zong', 'Telenor', 'Ufone', 'Internet Package'],
+      'Sri Lanka': ['Dialog', 'Mobitel', 'SLT', 'Hutch', 'Airtel', 'Internet Package'],
+      'Indonesia': ['Telkomsel', 'Indosat', 'XL Axiata', 'Tri (3)', 'Smartfren', 'Internet Package']
+    };
+
     let state = {
       rates: { ...DEFAULTS.rates },
+      mvrToBdt: { ...DEFAULTS.mvrToBdt },
       fees: { ...DEFAULTS.fees },
       title: DEFAULTS.title,
       note: DEFAULTS.note,
       selectedMethods: {
-        NPR: COUNTRIES[0].methods[0],
-        PKR: COUNTRIES[1].methods[0],
-        INR: COUNTRIES[2].methods[0]
-      }
+        BDT: COUNTRIES[0].methods[0],
+        NPR: COUNTRIES[1].methods[0],
+        PHP: COUNTRIES[2].methods[0],
+        INR: COUNTRIES[3].methods[0],
+        PKR: COUNTRIES[4].methods[0],
+        LKR: COUNTRIES[5].methods[0],
+        IDR: COUNTRIES[6].methods[0]
+      },
+      selectedRechargeOp: 'Dhiraagu Recharge'
     };
 
     // =====================================================
@@ -1046,9 +1298,15 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && parsed.rates) {
-          state.rates.NPR = Number(parsed.rates.NPR) || DEFAULTS.rates.NPR;
-          state.rates.PKR = Number(parsed.rates.PKR) || DEFAULTS.rates.PKR;
-          state.rates.INR = Number(parsed.rates.INR) || DEFAULTS.rates.INR;
+          Object.keys(DEFAULTS.rates).forEach(code => {
+            if (parsed.rates[code] !== undefined) {
+              state.rates[code] = Number(parsed.rates[code]) || DEFAULTS.rates[code];
+            }
+          });
+        }
+        if (parsed && parsed.mvrToBdt) {
+          state.mvrToBdt.mvrBase = Number(parsed.mvrToBdt.mvrBase) || DEFAULTS.mvrToBdt.mvrBase;
+          state.mvrToBdt.bdtAmount = Number(parsed.mvrToBdt.bdtAmount) || DEFAULTS.mvrToBdt.bdtAmount;
         }
         if (parsed && parsed.fees) {
           const t = Number(parsed.fees.threshold);
@@ -1069,6 +1327,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           rates: state.rates,
+          mvrToBdt: state.mvrToBdt,
           fees: state.fees,
           title: state.title,
           note: state.note
@@ -1100,7 +1359,95 @@
     }
 
     // =====================================================
-    // Tab 1: Calculator
+    // Special Maldives MVR -> Bangladesh bKash Calculator
+    // =====================================================
+    function renderMvrCalc() {
+      const mvrVal = parseFloat(document.getElementById('mvrInput').value);
+      const mvr = (!isNaN(mvrVal) && mvrVal >= 0) ? mvrVal : 0;
+      const baseMvr = Number(state.mvrToBdt.mvrBase) || 990;
+      const baseBdt = Number(state.mvrToBdt.bdtAmount) || 5000;
+      const ratePerMvr = baseBdt / baseMvr;
+      const receiveBdt = mvr * ratePerMvr;
+
+      document.getElementById('mvrRateBadge').textContent = `${formatAmount(baseMvr)} MVR = ${formatAmount(baseBdt)} BDT`;
+      document.getElementById('mvrBdtOutput').textContent = `${formatAmount(receiveBdt)} BDT`;
+      document.getElementById('mvrPerUnitOutput').textContent = `1 MVR = ${formatAmount(ratePerMvr, 2)} BDT`;
+    }
+
+    function sendMvrQuote() {
+      const mvrVal = parseFloat(document.getElementById('mvrInput').value);
+      const mvr = (!isNaN(mvrVal) && mvrVal > 0) ? mvrVal : 0;
+      if (mvr <= 0) {
+        showToast('Please enter a valid MVR amount.');
+        return;
+      }
+      const baseMvr = Number(state.mvrToBdt.mvrBase) || 990;
+      const baseBdt = Number(state.mvrToBdt.bdtAmount) || 5000;
+      const receiveBdt = mvr * (baseBdt / baseMvr);
+
+      const message = [
+        `*Maldives to Bangladesh (bKash) Quote*`,
+        `------------------------`,
+        `Send Amount: *${formatAmount(mvr)} MVR*`,
+        `Receive Amount: *${formatAmount(receiveBdt)} BDT*`,
+        `Rate: *${formatAmount(baseMvr)} MVR = ${formatAmount(baseBdt)} BDT*`,
+        `Method: *bKash / Nagad*`,
+        `------------------------`,
+        `Please confirm to proceed.`
+      ].join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    // =====================================================
+    // Internet & Mobile Recharge Section
+    // =====================================================
+    function updateRechargeOperators() {
+      const country = document.getElementById('rechargeCountry').value;
+      const ops = RECHARGE_OPERATORS[country] || ['Mobile Recharge', 'Internet Package'];
+      if (!ops.includes(state.selectedRechargeOp)) {
+        state.selectedRechargeOp = ops[0];
+      }
+      const grid = document.getElementById('rechargeOperatorsGrid');
+      grid.innerHTML = ops.map(op => {
+        const selected = op === state.selectedRechargeOp ? 'selected' : '';
+        const safeOp = op.replace(/'/g, "\\'");
+        return `<button type="button" class="method-pill ${selected}" onclick="selectRechargeOp('${safeOp}')">${op}</button>`;
+      }).join('');
+    }
+
+    function selectRechargeOp(op) {
+      state.selectedRechargeOp = op;
+      updateRechargeOperators();
+    }
+
+    function sendRechargeRequest() {
+      const country = document.getElementById('rechargeCountry').value;
+      const number = document.getElementById('rechargeNumber').value.trim();
+      const amount = document.getElementById('rechargeAmount').value.trim();
+
+      if (!number) {
+        showToast('Please enter a mobile or account number.');
+        document.getElementById('rechargeNumber').focus();
+        return;
+      }
+
+      const message = [
+        `*Mobile Recharge / Internet Request*`,
+        `------------------------`,
+        `Country: *${country}*`,
+        `Operator / Service: *${state.selectedRechargeOp}*`,
+        `Number / Account: *${number}*`,
+        `Amount / Package: *${amount || 'Ask for price'}*`,
+        `------------------------`,
+        `Please confirm availability and rate.`
+      ].join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    // =====================================================
+    // Tab 1: USD Calculator
     // =====================================================
     function setUsd(amount) {
       document.getElementById('usdInput').value = amount;
@@ -1152,19 +1499,16 @@
       const fee = calculateServiceFee(usd);
       const totalPayable = usd + fee;
 
-      // Update Service Fee Breakdown Card
       document.getElementById('bdTransfer').textContent = `$${formatAmount(usd)} USD`;
       document.getElementById('bdFee').textContent = `$${formatAmount(fee)} USD`;
       document.getElementById('bdTotal').textContent = `$${formatAmount(totalPayable)} USD`;
       document.getElementById('bdFeeRuleHint').textContent = getFeeSummaryText();
 
-      // Highlight active quick button
       document.querySelectorAll('.quick-btn').forEach(btn => {
         const val = parseFloat(btn.textContent.replace('$', ''));
         btn.classList.toggle('active', val === usd);
       });
 
-      // Render 3 country payout cards
       const container = document.getElementById('countryCardsContainer');
       container.innerHTML = COUNTRIES.map(country => {
         const rate = Number(state.rates[country.code]) || 0;
@@ -1205,7 +1549,7 @@
               </div>
             </div>
 
-            <div class="methods-label">Select Payment Method</div>
+            <div class="methods-label">Select Payment / Service Method</div>
             <div class="methods-grid">${pillsHtml}</div>
 
             <button type="button" class="btn btn-wa" onclick="sendCountryQuote('${country.code}')">
@@ -1221,9 +1565,12 @@
     // Tab 2: Admin Setup
     // =====================================================
     function syncAdminForm() {
-      document.getElementById('adminRateNPR').value = state.rates.NPR;
-      document.getElementById('adminRatePKR').value = state.rates.PKR;
-      document.getElementById('adminRateINR').value = state.rates.INR;
+      document.getElementById('adminMvrBase').value = state.mvrToBdt.mvrBase;
+      document.getElementById('adminBdtForMvr').value = state.mvrToBdt.bdtAmount;
+      Object.keys(DEFAULTS.rates).forEach(code => {
+        const el = document.getElementById(`adminRate${code}`);
+        if (el) el.value = state.rates[code];
+      });
       document.getElementById('adminFeeThreshold').value = state.fees.threshold;
       document.getElementById('adminFeeLow').value = state.fees.lowFee;
       document.getElementById('adminFeeHigh').value = state.fees.highFee;
@@ -1232,16 +1579,20 @@
     }
 
     function saveAdminSettings() {
-      const npr = parseFloat(document.getElementById('adminRateNPR').value);
-      const pkr = parseFloat(document.getElementById('adminRatePKR').value);
-      const inr = parseFloat(document.getElementById('adminRateINR').value);
+      const mvrBase = parseFloat(document.getElementById('adminMvrBase').value);
+      const bdtForMvr = parseFloat(document.getElementById('adminBdtForMvr').value);
+      state.mvrToBdt.mvrBase = (!isNaN(mvrBase) && mvrBase > 0) ? mvrBase : DEFAULTS.mvrToBdt.mvrBase;
+      state.mvrToBdt.bdtAmount = (!isNaN(bdtForMvr) && bdtForMvr > 0) ? bdtForMvr : DEFAULTS.mvrToBdt.bdtAmount;
+
+      Object.keys(DEFAULTS.rates).forEach(code => {
+        const val = parseFloat(document.getElementById(`adminRate${code}`).value);
+        state.rates[code] = (!isNaN(val) && val > 0) ? val : DEFAULTS.rates[code];
+      });
+
       const threshold = parseFloat(document.getElementById('adminFeeThreshold').value);
       const lowFee = parseFloat(document.getElementById('adminFeeLow').value);
       const highFee = parseFloat(document.getElementById('adminFeeHigh').value);
 
-      state.rates.NPR = (!isNaN(npr) && npr > 0) ? npr : DEFAULTS.rates.NPR;
-      state.rates.PKR = (!isNaN(pkr) && pkr > 0) ? pkr : DEFAULTS.rates.PKR;
-      state.rates.INR = (!isNaN(inr) && inr > 0) ? inr : DEFAULTS.rates.INR;
       state.fees.threshold = (!isNaN(threshold) && threshold >= 0) ? threshold : DEFAULTS.fees.threshold;
       state.fees.lowFee = (!isNaN(lowFee) && lowFee >= 0) ? lowFee : DEFAULTS.fees.lowFee;
       state.fees.highFee = (!isNaN(highFee) && highFee >= 0) ? highFee : DEFAULTS.fees.highFee;
@@ -1250,6 +1601,7 @@
 
       persistState();
       syncAdminForm();
+      renderMvrCalc();
       renderCalculator();
       renderBroadcastPreview();
       showToast('Settings saved successfully!');
@@ -1257,11 +1609,13 @@
 
     function resetDefaults() {
       state.rates = { ...DEFAULTS.rates };
+      state.mvrToBdt = { ...DEFAULTS.mvrToBdt };
       state.fees = { ...DEFAULTS.fees };
       state.title = DEFAULTS.title;
       state.note = DEFAULTS.note;
       persistState();
       syncAdminForm();
+      renderMvrCalc();
       renderCalculator();
       renderBroadcastPreview();
       showToast('Reset to default settings.');
@@ -1273,25 +1627,26 @@
     function buildBroadcastMessage() {
       const title = state.title || DEFAULTS.title;
       const dateStr = getTodayFormatted();
+      const baseMvr = formatAmount(state.mvrToBdt.mvrBase);
+      const baseBdt = formatAmount(state.mvrToBdt.bdtAmount);
 
       const blocks = COUNTRIES.map(country => {
         const rate = Number(state.rates[country.code]) || 0;
         const hundred = rate * 100;
-        const methodsList = country.methods.join(', ');
         return [
-          `${country.flag} *${country.name} (${country.code})*`,
-          `• 1 USD = *${formatAmount(rate)} ${country.code}*`,
-          `• 100 USD = *${formatAmount(hundred)} ${country.code}*`,
-          `• Methods: ${methodsList}`
+          `${country.flag} *${country.name} (${country.code})*: 1 USD = *${formatAmount(rate)} ${country.code}* | 100 USD = *${formatAmount(hundred)} ${country.code}*`
         ].join('\n');
-      }).join('\n\n');
+      }).join('\n');
 
       const lines = [
         `*${title}*`,
         `Date: ${dateStr}`,
         `------------------------`,
+        `🇲🇻→🇧🇩 *bKash Special:* ${baseMvr} MVR = *${baseBdt} BDT*`,
+        `------------------------`,
         blocks,
         `------------------------`,
+        `📱 *Services:* Bank Transfer, Mobile Banking, Internet & Phone Recharge (including Maldives 🇲🇻 Dhiraagu / Ooredoo)`,
         `${getFeeSummaryText()}`
       ];
 
@@ -1336,7 +1691,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       syncAdminForm();
+      renderMvrCalc();
       renderCalculator();
+      updateRechargeOperators();
       renderBroadcastPreview();
     });
   </script>
